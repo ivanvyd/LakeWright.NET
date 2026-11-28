@@ -24,6 +24,12 @@ The current package-publication and consumer evidence is in the
 [2.1.0](release-evidence/v2.1.0.md), [2.0.0](release-evidence/v2.0.0.md), [1.2.0](release-evidence/v1.2.0.md), [1.1.1](release-evidence/v1.1.1.md), and
 [1.1.0](release-evidence/v1.1.0.md).
 
+For the 3.2.0 changes, [main CI](https://github.com/ivanvyd/LakeWright.NET/actions/runs/46178536807)
+passed at `a4332a702d5a4e42530c1fdcb0384bfaeac9cca5`, including package validation against 3.0.0,
+the .NET 8 consumer floor, the tenant-isolation suite and an authenticated bundle validation.
+The live rows in this ledger were re-run on Azure and AWS against that code line on 2026-11-28.
+Package availability on nuget.org is recorded separately, once the release is published.
+
 For the 3.1.0 changes, [main CI](https://github.com/ivanvyd/LakeWright.NET/actions/runs/44184251974)
 passed at `137ba981f19a28a855ee11ddd86d7ea004f12e97`, including package validation against 3.0.0
 and the .NET 8 consumer floor. The separate [conversation package fixture](../tests/conversation-consumer/README.md)

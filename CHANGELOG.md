@@ -8,6 +8,8 @@ note.
 
 ## [Unreleased]
 
+## [3.2.0] — 2026-11-28
+
 ### Security
 
 - Signalboard refuses to start outside Development unless `Signalboard:AllowDemoAuthentication`
@@ -29,16 +31,15 @@ note.
   included. The rule also admits other Azure customers' addresses, so the restricted application
   role is the barrier; the template comment and deployment guide name private networking as the
   stricter option.
-- The CI `bundle` job signs in through GitHub Actions OIDC in a `bundle-validation` environment,
-  so no workflow reads a Databricks or Azure client secret any more.
-- CI installs the bundle schema validator from PyPI in a job without secrets, pinned to
-  `check-jsonschema` 0.40.0. The live .NET 8 validation runs only from the default branch, in the
-  `live-validation` environment. ADR 0006 records the CI client secrets that OIDC federation has
-  not yet replaced.
-- The live .NET 8 validation signs in through GitHub Actions OIDC and a federated credential
-  scoped to the `live-validation` environment, so it no longer reads `AZURE_CLIENT_SECRET`. The
-  `bundle` job still uses a client secret. The first run passed on 2026-11-28; ADR 0006 records the
-  repository's immutable subject format, which the credential must match.
+- No workflow reads a client secret. The live .NET 8 validation and the CI `bundle` job sign in
+  through GitHub Actions OIDC, each with a federated credential scoped to its own environment
+  (`live-validation`, limited to the default branch, and `bundle-validation`). Both passed on
+  2026-11-28; the bundle job had been skipping its authenticated validation because its secret was
+  never set. ADR 0006 records the repository's immutable subject format, which a credential must
+  match. CI installs the bundle schema validator from PyPI in a job without secrets, pinned to
+  `check-jsonschema` 0.40.0.
+- The deploy workflow takes the target environment as a dispatch input, defaulting to
+  `production`, so a test deploy uses its own secrets and resource group.
 - `LakeWright.Caching.Distributed` encrypts cached tokens with ASP.NET Core Data Protection.
   Before, a reader of the cache could take any cached workspace or viewer token as plain JSON.
   `AddLakeWrightDistributedTokenCaches` now calls `AddDataProtection`, and the package depends on
@@ -122,9 +123,8 @@ note.
 - Re-verify 23 claim rows on the 3.1.0 packages against an AWS Free Edition workspace on .NET 8
   and .NET 10: statements, multi-chunk export, external links, jobs and idempotency, model serving,
   Genie, and the PostgreSQL-backed isolation and audit rows. Rows stale for the current major fall
-  from 29 to 9. LW-C017 (multi-chunk reads) is verified for the first time. LW-C028 is now
-  **Differs by environment**: on AWS the stock OpenAI client streams without the shim. LW-C066
-  records that the bundle cannot be fully deployed to Free Edition.
+  from 29 to 9. LW-C017 (multi-chunk reads) is verified for the first time. LW-C066 records that
+  the bundle cannot be fully deployed to Free Edition.
 - Re-verify the Azure rows against a new premium workspace: Entra user and managed identity tokens,
   statements, jobs, model serving, external embedding and the bundle lifecycle. No row is stale for
   the current major any more. LW-C028 is now **Differs by model**: Claude endpoints still need the

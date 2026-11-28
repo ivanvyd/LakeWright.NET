@@ -80,7 +80,8 @@ configure the following in Entra ID:
    the home `tenant-id`.
 2. On that app registration, add a **federated credential** of type "GitHub Actions deploying
    Azure resources" with the following subject: `repo:<owner>/<repo>:environment:<name>` for
-   each environment the workflow targets (the example uses `production`). A repository using
+   each environment the workflow targets. The dispatch input `environment` picks one and
+   defaults to `production`; give each its own secrets and resource group. A repository using
    GitHub's immutable subject format presents `repo:<owner>@<owner id>/<repo>@<repo id>:...`
    instead; `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` prints the prefix.
    The wrong form fails with `AADSTS700213`.
