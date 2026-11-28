@@ -221,7 +221,10 @@ over an `az login` user session:
   role, called SCIM `Me` from an Azure Container Instance and got 200 (LW-C011);
 - the first presigned link downloaded with no header and was refused with 401 when any
   `Authorization` header was sent (LW-C015);
-- the bundle ran `validate`, `deploy`, `summary` and `destroy` with CLI v1.16.1 (LW-C031).
+- the bundle ran `validate`, `deploy`, `summary` and `destroy` with CLI v1.16.1 (LW-C031);
+- after the merge, `live-net8-validation.yml` signed in through GitHub Actions OIDC with no stored
+  secret and ran the .NET 8 statement check on `main` (aa1b161), printing `NET8_LIVE_OK`
+  ([run 46168126717](https://github.com/ivanvyd/LakeWright.NET/actions/runs/46168126717)).
 
 The dashboard, service principal, its secret, the container instance and the bundle resources were
 deleted, and the approved embed domains were reset to an empty list.
@@ -286,4 +289,5 @@ multi-host fairness or completion of real Databricks jobs.
   `.github/workflows/deploy-azure.yml` has not run, and the managed identity path and the
   database connection from a hosted LakeWright process are unproven. ADR 0014.
 - Live integration tests: `Category=Live` in the isolation suite, plus the four spikes. They are
-  excluded from CI because they need a workspace and cost money.
+  excluded from CI because they need a workspace and cost money. Only the .NET 8 statement check
+  runs from CI, on manual dispatch (`live-net8-validation.yml`).
