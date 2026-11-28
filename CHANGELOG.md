@@ -35,7 +35,8 @@ note.
   not yet replaced.
 - The live .NET 8 validation signs in through GitHub Actions OIDC and a federated credential
   scoped to the `live-validation` environment, so it no longer reads `AZURE_CLIENT_SECRET`. The
-  `bundle` job still uses a client secret.
+  `bundle` job still uses a client secret. The first run passed on 2026-11-28; ADR 0006 records the
+  repository's immutable subject format, which the credential must match.
 - `LakeWright.Caching.Distributed` encrypts cached tokens with ASP.NET Core Data Protection.
   Before, a reader of the cache could take any cached workspace or viewer token as plain JSON.
   `AddLakeWrightDistributedTokenCaches` now calls `AddDataProtection`, and the package depends on

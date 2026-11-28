@@ -59,8 +59,15 @@ unchanged by this amendment.
 ## Amendment: 2026-11-28, live validation moves to OIDC
 
 `live-net8-validation.yml` no longer reads `AZURE_CLIENT_SECRET`. It signs in with `azure/login`
-through a GitHub federated credential whose subject is
-`repo:ivanvyd/LakeWright.NET:environment:live-validation`, and `DefaultAzureCredential` uses that
-Azure CLI session. The `live-validation` environment holds only identifiers: tenant and client
-IDs, the workspace URL, warehouse, catalog, schema and live tenant. The `bundle` job in `ci.yml`
-still uses `DATABRICKS_CLIENT_SECRET`.
+through a GitHub federated credential, and `DefaultAzureCredential` uses that Azure CLI session.
+The repository uses GitHub's immutable subject format, which names the owner and repository by
+ID as well as by name, so the credential's subject is
+`repo:ivanvyd@87537042/LakeWright.NET@1318664115:environment:live-validation`. The name-only form
+`repo:ivanvyd/LakeWright.NET:environment:live-validation` fails with `AADSTS700213`. A renamed or
+recreated repository gets new IDs and stops matching.
+
+The `live-validation` environment holds only identifiers: tenant and client IDs, the workspace
+URL, warehouse, catalog, schema, and the live tenant, which must be a GUID because `TenantId`
+parses one. The first run through this path passed on 2026-11-28
+([run 46168126717](https://github.com/ivanvyd/LakeWright.NET/actions/runs/46168126717)). The
+`bundle` job in `ci.yml` still uses `DATABRICKS_CLIENT_SECRET`.
