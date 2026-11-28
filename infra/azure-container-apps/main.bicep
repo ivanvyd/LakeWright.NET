@@ -32,8 +32,17 @@ param containerImage string = 'mcr.microsoft.com/dotnet/samples:aspnetapp'
 @description('Databricks workspace URL the application authenticates against. Example: https://adb-12345.67.azuredatabricks.net')
 param databricksWorkspaceUrl string
 
+@description('SQL warehouse ID the application runs statements on. AddLakeWrightDatabricks refuses to start without it.')
+param databricksWarehouseId string
+
 @description('Unity Catalog catalog the application reads and writes through. Must already exist in the Databricks workspace.')
 param databricksCatalog string
+
+// Empty for a public image. Otherwise the template grants the managed identity AcrPull on the
+// registry, and the app pulls with that identity and no registry password. The deploying
+// identity then needs permission to create role assignments on the registry.
+@description('Name of an Azure Container Registry in this resource group that holds containerImage. Leave empty for a public image.')
+param containerRegistryName string = ''
 
 @description('PostgreSQL administrator login. Use a generated secret, never a person\'s name.')
 param postgresAdminLogin string
@@ -162,10 +171,29 @@ resource postgresDb 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2024-08
   name: postgresDbName
 }
 
+resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = if (!empty(containerRegistryName)) {
+  name: containerRegistryName
+}
+
+var acrPullRoleId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')
+
+resource registryPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(containerRegistryName)) {
+  name: guid(registry.id, managedIdentity.id, acrPullRoleId)
+  scope: registry
+  properties: {
+    roleDefinitionId: acrPullRoleId
+    principalId: managedIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
   name: containerAppName
   location: location
   tags: tags
+  dependsOn: [
+    registryPull
+  ]
   identity: {
     type: 'UserAssigned'
     userAssignedIdentities: {
@@ -196,6 +224,12 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
         targetPort: 8080
         allowInsecure: false
       }
+      registries: empty(containerRegistryName) ? [] : [
+        {
+          server: registry!.properties.loginServer
+          identity: managedIdentity.id
+        }
+      ]
     }
     template: {
       containers: [
@@ -214,6 +248,10 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'Databricks__WorkspaceUrl'
               value: databricksWorkspaceUrl
+            }
+            {
+              name: 'Databricks__WarehouseId'
+              value: databricksWarehouseId
             }
             // DefaultAzureCredential resolves the managed identity we provisioned above. No
             // stored secret, no connection string of bearer tokens. ADR 0006.

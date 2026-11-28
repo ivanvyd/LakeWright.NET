@@ -1970,6 +1970,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Core": "[1.65.0, )",
+          "Azure.Identity": "[1.21.0, )",
           "LakeWright.AspNetCore": "[3.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.15, )",

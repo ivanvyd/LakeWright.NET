@@ -39,7 +39,9 @@ which is the right home for the platform side of the deployment.
 |---|---|---|
 | `namePrefix` | No | Default `lakewright`. Resource names are `${namePrefix}-<role>`. |
 | `containerImage` | No | Default `mcr.microsoft.com/dotnet/samples:aspnetapp`. Pin to an immutable tag for any real deploy. |
+| `containerRegistryName` | No | An Azure Container Registry in the same resource group that holds `containerImage`. The template grants the managed identity `AcrPull` on it, and the app pulls with that identity and no registry password. Leave empty for a public image. |
 | `databricksWorkspaceUrl` | Yes | The full workspace URL, e.g. `https://adb-12345.67.azuredatabricks.net`. |
+| `databricksWarehouseId` | Yes | The SQL warehouse statements run on. `AddLakeWrightDatabricks` refuses to start without it. |
 | `databricksCatalog` | Yes | The catalog tenant schemas live in. Must already exist. |
 | `postgresAdminLogin` | Yes | Use a generated name, not a person's. |
 | `postgresAdminPassword` | Yes | Pass via Key Vault or a parameter file with secure-string semantics, never inline. Used only by the server and the maintenance commands; the application never receives it. |
@@ -56,8 +58,8 @@ az login
 az deployment group create \
     --resource-group <rg> \
     --template-file infra/azure-container-apps/main.bicep \
-    --parameters databricksWorkspaceUrl=https://adb-... databricksCatalog=lakewright_prod \
-                 postgresAdminLogin=lakewright_admin @passwords.json
+    --parameters databricksWorkspaceUrl=https://adb-... databricksWarehouseId=<warehouse id> \
+                 databricksCatalog=lakewright_prod postgresAdminLogin=lakewright_admin @passwords.json
 ```
 
 The output includes `containerAppFqdn` (the URL the application answers at),
@@ -78,12 +80,16 @@ configure the following in Entra ID:
    the home `tenant-id`.
 2. On that app registration, add a **federated credential** of type "GitHub Actions deploying
    Azure resources" with the following subject: `repo:<owner>/<repo>:environment:<name>` for
-   each environment the workflow targets (the example uses `production`).
+   each environment the workflow targets (the example uses `production`). A repository using
+   GitHub's immutable subject format presents `repo:<owner>@<owner id>/<repo>@<repo id>:...`
+   instead; `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` prints the prefix.
+   The wrong form fails with `AADSTS700213`.
 3. Grant the app registration the `Contributor` role on the resource group the workflow
-   deploys into.
+   deploys into. With `containerRegistryName` set it also creates a role assignment, so it
+   needs `Role Based Access Control Administrator` on the registry as well.
 4. In the repository or environment, define the secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`,
    `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `DATABRICKS_WORKSPACE_URL`,
-   `DATABRICKS_CATALOG`, `POSTGRES_ADMIN_LOGIN`, `POSTGRES_ADMIN_PASSWORD`, and
+   `DATABRICKS_WAREHOUSE_ID`, `DATABRICKS_CATALOG`, `POSTGRES_ADMIN_LOGIN`, `POSTGRES_ADMIN_PASSWORD`, and
    `POSTGRES_APP_PASSWORD`. The password values are loaded from a Key Vault reference in real
    deploys and supplied as a parameter file in local deploys. The workflow writes its parameter
    file from those secrets inside the job; it never passes them inline.
@@ -148,15 +154,26 @@ must match the environment the deploy job uses.
 
 ## Compatibility
 
-The template was deployed once, on 2026-11-28, into a nonproduction subscription in centralus
-with the default placeholder image, then deleted. The deploy succeeded; the Container App
-answered 200 over HTTPS and redirected HTTP; and `provision-app-role`, `migrate` and `validate`
-passed against the new server through a temporary operator rule. That deploy also showed the
-server had no firewall rule, so nothing could reach it, the application included; the
-Azure-services rule was added afterwards and has not itself been deployed. No LakeWright
-application image has run on it, so the managed identity path and the database connection from
-a hosted process remain unverified. [The compatibility matrix](../compatibility.md) marks the
-deploy and database setup **Verified** and the hosted application path unverified (LW-C007).
+The template was deployed twice on 2026-11-28, into a nonproduction subscription in centralus,
+and deleted each time. Both deploys were applied from the CLI, not the workflow.
+
+The first used the placeholder image. The Container App answered 200 over HTTPS and redirected
+HTTP, and `provision-app-role`, `migrate` and `validate` passed through a temporary operator
+rule. It also showed three gaps that stopped any LakeWright application: the server had no
+firewall rule, the template set no warehouse ID, and it could not pull a private image.
+
+The second deploy, with those fixed, ran a Signalboard image from a private registry:
+
+- the managed identity pulled the image with `AcrPull` and no registry password;
+- `/health`, which includes the database check, reported healthy over the Azure-services rule,
+  connecting as the restricted application role;
+- an `analysis` operation reached `Succeeded` through a Databricks job, with
+  `DefaultAzureCredential` and no stored credential;
+- with the identity's permission on the job revoked, the next submission got HTTP 403, so the
+  application signed in as that identity and nothing else.
+
+For the test only, demo authentication was enabled behind an ingress rule admitting one address.
+[The compatibility matrix](../compatibility.md) records this as LW-C007.
 
 PostgreSQL Flexible Server cannot be created in every region on every subscription type: the
 same deploy failed in eastus2 with `The value of the 'Version' should be in: []`, and succeeded

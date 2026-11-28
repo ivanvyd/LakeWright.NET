@@ -62,6 +62,7 @@ jobs:
         id: parameters
         env:
           DATABRICKS_WORKSPACE_URL: ${{ secrets.DATABRICKS_WORKSPACE_URL }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
           DATABRICKS_CATALOG: ${{ secrets.DATABRICKS_CATALOG }}
           POSTGRES_ADMIN_LOGIN: ${{ secrets.POSTGRES_ADMIN_LOGIN }}
           POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
@@ -76,6 +77,7 @@ jobs:
             contentVersion: "1.0.0.0",
             parameters: {
               databricksWorkspaceUrl: { value: env.DATABRICKS_WORKSPACE_URL },
+              databricksWarehouseId: { value: env.DATABRICKS_WAREHOUSE_ID },
               databricksCatalog: { value: env.DATABRICKS_CATALOG },
               postgresAdminLogin: { value: env.POSTGRES_ADMIN_LOGIN },
               postgresAdminPassword: { value: env.POSTGRES_ADMIN_PASSWORD },
