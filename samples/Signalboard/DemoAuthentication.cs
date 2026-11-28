@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Azure.Core;
+using Azure.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -168,11 +169,22 @@ public static class DemoAuthenticationExtensions
 /// pasted token is all it has — so it reports the real expiry from the token itself, and Databricks
 /// calls fail honestly once it lapses instead of pretending to work.
 ///
-/// A sample cannot assume Azure, which is the only reason this exists. Get a token with
-/// <c>az account get-access-token --resource 2ff814a6-3304-4ab8-85cb-cd0e6f879c1d</c>.
+/// A laptop run has no managed identity, which is the only reason this exists; without
+/// <c>Databricks:Token</c> the sample registers <c>DefaultAzureCredential</c> instead. Get a token
+/// with <c>az account get-access-token --resource 2ff814a6-3304-4ab8-85cb-cd0e6f879c1d</c>.
 /// </remarks>
 public sealed class ConfiguredTokenCredential(IConfiguration configuration) : TokenCredential
 {
+    /// <summary>
+    /// The pasted token when <c>Databricks:Token</c> is set; otherwise
+    /// <c>DefaultAzureCredential</c>, which on the reference deployment resolves the managed
+    /// identity that <c>AZURE_CLIENT_ID</c> names (ADR 0006).
+    /// </summary>
+    public static TokenCredential Select(IConfiguration configuration) =>
+        string.IsNullOrWhiteSpace(configuration["Databricks:Token"])
+            ? new DefaultAzureCredential()
+            : new ConfiguredTokenCredential(configuration);
+
     public override AccessToken GetToken(TokenRequestContext requestContext, CancellationToken cancellationToken) =>
         new(Token, ExpiresOn());
 

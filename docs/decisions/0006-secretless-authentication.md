@@ -69,5 +69,8 @@ recreated repository gets new IDs and stops matching.
 The `live-validation` environment holds only identifiers: tenant and client IDs, the workspace
 URL, warehouse, catalog, schema, and the live tenant, which must be a GUID because `TenantId`
 parses one. The first run through this path passed on 2026-11-28
-([run 46168126717](https://github.com/ivanvyd/LakeWright.NET/actions/runs/46168126717)). The
-`bundle` job in `ci.yml` still uses `DATABRICKS_CLIENT_SECRET`.
+([run 46168126717](https://github.com/ivanvyd/LakeWright.NET/actions/runs/46168126717)).
+
+The `bundle` job in `ci.yml` follows the same path in a `bundle-validation` environment, with its
+own federated credential on the same application and no branch rule, so same-repository pull
+requests still validate the bundle. No workflow reads a client secret.

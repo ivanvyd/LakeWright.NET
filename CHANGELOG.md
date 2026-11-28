@@ -29,6 +29,8 @@ note.
   included. The rule also admits other Azure customers' addresses, so the restricted application
   role is the barrier; the template comment and deployment guide name private networking as the
   stricter option.
+- The CI `bundle` job signs in through GitHub Actions OIDC in a `bundle-validation` environment,
+  so no workflow reads a Databricks or Azure client secret any more.
 - CI installs the bundle schema validator from PyPI in a job without secrets, pinned to
   `check-jsonschema` 0.40.0. The live .NET 8 validation runs only from the default branch, in the
   `live-validation` environment. ADR 0006 records the CI client secrets that OIDC federation has
@@ -77,6 +79,14 @@ note.
   while `global.json` pins 10.0.400 with roll-forward disabled, so `docker compose up` failed at
   restore. The Dockerfile now names `sdk:10.0.400-noble`, and `scripts/check-sdk-pins.py` fails CI
   when a Dockerfile SDK image and `global.json` disagree.
+- A LakeWright application can now run on the Azure reference template. The template takes the
+  required `databricksWarehouseId`, without which `AddLakeWrightDatabricks` refused to start, and
+  an optional `containerRegistryName`, for which it grants the managed identity `AcrPull` so a
+  private image can be pulled without a registry password. Signalboard uses
+  `DefaultAzureCredential` when no `Databricks:Token` is set; it used a static token even on the
+  template, so the managed identity was never used. A second deploy ran Signalboard from a
+  private registry on the template: it reached PostgreSQL as the restricted role and ran a
+  Databricks job as the managed identity (LW-C007).
 
 ### Changed
 

@@ -674,6 +674,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Core": "[1.65.0, )",
+          "Azure.Identity": "[1.21.0, )",
           "LakeWright.AspNetCore": "[3.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.15, )",
@@ -694,6 +695,15 @@
           "Microsoft.Identity.Client.Extensions.Msal": "4.92.0",
           "System.ClientModel": "1.17.0",
           "System.Memory.Data": "10.0.10"
+        }
+      },
+      "Azure.Identity": {
+        "type": "CentralTransitive",
+        "requested": "[1.21.0, )",
+        "resolved": "1.21.0",
+        "contentHash": "GeFv8sGwRKvDKwI2WFy8r0mhmlxEVZg24Sit2NogTjiSO8RVjllWM65OT6e1sKjOvG8V74y7hAbaELUUPjZQSw==",
+        "dependencies": {
+          "Azure.Core": "1.53.0"
         }
       },
       "Microsoft.AspNetCore.OpenApi": {

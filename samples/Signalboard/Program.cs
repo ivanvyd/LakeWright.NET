@@ -1,4 +1,3 @@
-using Azure.Core;
 using LakeWright.AspNetCore;
 using LakeWright.Databricks;
 using LakeWright.Multitenancy;
@@ -23,7 +22,7 @@ builder.Services.AddLakeWright(builder.Configuration);
 // operations simply stay Pending because nothing submits them.
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Databricks:WorkspaceUrl"]))
 {
-    builder.Services.AddSingleton<TokenCredential, ConfiguredTokenCredential>();
+    builder.Services.AddSingleton(ConfiguredTokenCredential.Select(builder.Configuration));
     builder.Services.AddLakeWrightDatabricks(builder.Configuration);
     builder.Services.AddLakeWrightOperationWorker(builder.Configuration);
 }

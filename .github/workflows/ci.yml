@@ -287,6 +287,15 @@ jobs:
     if: always() && needs.confidentiality-preflight.result == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository || github.actor == 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The workspace identity comes from GitHub Actions OIDC through a federated credential whose
+    # subject names this environment; no client secret is stored (docs/decisions/0006). Fork and
+    # Dependabot runs receive none of the environment's secrets, so they skip the live validation.
+    environment: bundle-validation
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
     steps:
       - name: Require the schema check
         if: needs.bundle-schema.result != 'success'
@@ -298,6 +307,17 @@ jobs:
       # `bundle validate` resolves against a live workspace, so it needs credentials
       # that a fork PR must never receive. Fork code runs in neither bundle job; a
       # maintainer runs both validations before merge.
+      - name: Azure login via OIDC
+        if: |
+          env.DATABRICKS_HOST != ''
+          && hashFiles('databricks/databricks.yml') != ''
+          && (github.event_name == 'push'
+              || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
       - name: Validate against workspace
         if: |
           hashFiles('databricks/databricks.yml') != ''
@@ -305,9 +325,7 @@ jobs:
               || github.event.pull_request.head.repo.full_name == github.repository)
         working-directory: databricks
         env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          DATABRICKS_AUTH_TYPE: azure-cli
         run: |
           if [ -z "$DATABRICKS_HOST" ]; then
             echo "No workspace credentials configured; skipping authenticated validation."

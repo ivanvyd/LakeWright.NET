@@ -108,9 +108,11 @@ export OperationWorker__Jobs__analysis="123456789"
 dotnet run
 ```
 
-The token comes from the Azure CLI because a sample cannot assume a managed identity, and it cannot
-refresh — expect Databricks calls to start failing when it expires. A deployed application registers
-`DefaultAzureCredential`, holds no secret at all, and refreshes ([ADR 0006](../../docs/decisions/0006-secretless-authentication.md)).
+The token comes from the Azure CLI because a laptop has no managed identity, and it cannot
+refresh — expect Databricks calls to start failing when it expires. Leave `Databricks__Token` unset
+and the sample registers `DefaultAzureCredential` instead, which holds no secret and refreshes. On
+the [Azure reference deployment](../../docs/guides/deploying-azure.md) that resolves the
+template's managed identity ([ADR 0006](../../docs/decisions/0006-secretless-authentication.md)).
 
 ## Clean up
 
