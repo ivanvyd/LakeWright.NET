@@ -80,7 +80,8 @@ configure the following in Entra ID:
    the home `tenant-id`.
 2. On that app registration, add a **federated credential** of type "GitHub Actions deploying
    Azure resources" with the following subject: `repo:<owner>/<repo>:environment:<name>` for
-   each environment the workflow targets (the example uses `production`). A repository using
+   each environment the workflow targets. The dispatch input `environment` picks one and
+   defaults to `production`; give each its own secrets and resource group. A repository using
    GitHub's immutable subject format presents `repo:<owner>@<owner id>/<repo>@<repo id>:...`
    instead; `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` prints the prefix.
    The wrong form fails with `AADSTS700213`.
@@ -155,7 +156,12 @@ must match the environment the deploy job uses.
 ## Compatibility
 
 The template was deployed twice on 2026-11-28, into a nonproduction subscription in centralus,
-and deleted each time. Both deploys were applied from the CLI, not the workflow.
+and deleted each time. Both were applied from the CLI. A third ran through
+`.github/workflows/deploy-azure.yml` into a `reference-check` environment
+([run 46188005136](https://github.com/ivanvyd/LakeWright.NET/actions/runs/46188005136)). Azure
+login through OIDC, the parameters file and the deploy all succeeded, after the first workflow
+run had found the PostgreSQL child resources racing each other. The app answered 200 over HTTPS,
+and the server had the firewall rule, `max_connections=200` and the `lakewright` database.
 
 The first used the placeholder image. The Container App answered 200 over HTTPS and redirected
 HTTP, and `provision-app-role`, `migrate` and `validate` passed through a temporary operator

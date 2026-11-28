@@ -6,6 +6,12 @@ on:
       - 'infra/**'
       - '.github/workflows/deploy-azure.yml'
   workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub environment whose secrets and federated credential the deploy uses.
+        type: environment
+        required: true
+        default: production
 
 # Least privilege by default. The deploy job requests OIDC at runtime.
 permissions:
@@ -35,8 +41,9 @@ jobs:
     # PostgreSQL Flexible Server creation can take 10-15 minutes; 30 was a thin margin.
     # 60 is generous but not a problem if the deploy is fast.
     timeout-minutes: 60
-    # The deploy step is gated by a required-reviewer approval on the chosen environment.
-    environment: production
+    # The deploy step is gated by a required-reviewer approval on the chosen environment. Each
+    # environment holds its own target and secrets, so a test deploy cannot reach production's.
+    environment: ${{ inputs.environment }}
     permissions:
       contents: read
       id-token: write

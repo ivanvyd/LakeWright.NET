@@ -24,6 +24,12 @@ The current package-publication and consumer evidence is in the
 [2.1.0](release-evidence/v2.1.0.md), [2.0.0](release-evidence/v2.0.0.md), [1.2.0](release-evidence/v1.2.0.md), [1.1.1](release-evidence/v1.1.1.md), and
 [1.1.0](release-evidence/v1.1.0.md).
 
+For the 3.2.0 changes, [main CI](https://github.com/ivanvyd/LakeWright.NET/actions/runs/46178536807)
+passed at `a4332a702d5a4e42530c1fdcb0384bfaeac9cca5`, including package validation against 3.0.0,
+the .NET 8 consumer floor, the tenant-isolation suite and an authenticated bundle validation.
+The live rows in this ledger were re-run on Azure and AWS against that code line on 2026-11-28.
+Package availability on nuget.org is recorded separately, once the release is published.
+
 For the 3.1.0 changes, [main CI](https://github.com/ivanvyd/LakeWright.NET/actions/runs/44184251974)
 passed at `137ba981f19a28a855ee11ddd86d7ea004f12e97`, including package validation against 3.0.0
 and the .NET 8 consumer floor. The separate [conversation package fixture](../tests/conversation-consumer/README.md)
@@ -284,10 +290,11 @@ multi-host fairness or completion of real Databricks jobs.
   as an opt-in. Earlier verification was blocked by missing access to `system.billing.usage` and
   `system.billing.list_prices`; elapsed-time attribution remains the default. See the
   [billing runbook](guides/billing-cost-attribution.md), T5 in the threat model and ADR 0012.
-- The deploy workflow has not run. The Bicep template hosted Signalboard on 2026-11-28 with its
-  managed identity (LW-C007), applied from the CLI; `.github/workflows/deploy-azure.yml` has not
-  applied it, and Signalboard's demo authentication still has to be replaced before any real
-  deployment. ADR 0014.
+- No production deploy has been run. On 2026-11-28 the template hosted Signalboard with its
+  managed identity (LW-C007), and `.github/workflows/deploy-azure.yml` deployed it to a
+  nonproduction environment through OIDC
+  ([run 46188005136](https://github.com/ivanvyd/LakeWright.NET/actions/runs/46188005136)).
+  Signalboard's demo authentication still has to be replaced before any real deployment. ADR 0014.
 - Live integration tests: `Category=Live` in the isolation suite, plus the four spikes. They are
   excluded from CI because they need a workspace and cost money. Only the .NET 8 statement check
   runs from CI, on manual dispatch (`live-net8-validation.yml`).
