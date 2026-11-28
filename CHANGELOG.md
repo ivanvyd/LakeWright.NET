@@ -88,6 +88,9 @@ note.
   template, so the managed identity was never used. A second deploy ran Signalboard from a
   private registry on the template: it reached PostgreSQL as the restricted role and ran a
   Databricks job as the managed identity (LW-C007).
+- The Azure reference template creates the PostgreSQL configuration, firewall rule and database
+  one after another. Created in parallel, the server refused one as busy and the deploy failed,
+  as the first run of the deploy workflow did.
 
 ### Changed
 

@@ -157,6 +157,9 @@ resource postgresMaxConnections 'Microsoft.DBforPostgreSQL/flexibleServers/confi
 // admits connections from any Azure address, other customers' included, so the restricted
 // application role and its password are the barrier. For private networking, put the
 // environment in a VNet and give the server private access instead of this rule.
+//
+// The server applies one change at a time and refuses a concurrent one as busy, so its child
+// resources are chained rather than left to deploy in parallel.
 resource postgresAllowAzure 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2024-08-01' = {
   parent: postgres
   name: 'AllowAllAzureServicesAndResourcesWithinAzureIps'
@@ -164,11 +167,17 @@ resource postgresAllowAzure 'Microsoft.DBforPostgreSQL/flexibleServers/firewallR
     startIpAddress: '0.0.0.0'
     endIpAddress: '0.0.0.0'
   }
+  dependsOn: [
+    postgresMaxConnections
+  ]
 }
 
 resource postgresDb 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2024-08-01' = {
   parent: postgres
   name: postgresDbName
+  dependsOn: [
+    postgresAllowAzure
+  ]
 }
 
 resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = if (!empty(containerRegistryName)) {
