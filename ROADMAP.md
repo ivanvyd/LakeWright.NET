@@ -41,10 +41,11 @@ they cannot establish.
 - **Independent human PR review remains unverified.** The current Scorecard review check reports
   no approved changesets in the recent history it inspects. Maintainer review and automated checks
   do not establish independent human review.
-- **The deploy workflow has not run.** The Azure Container Apps template hosted Signalboard on
-  2026-11-28, pulling a private image and reaching PostgreSQL and Databricks with its managed
-  identity and no stored credential ([LW-C007](docs/compatibility.md#lw-c007)). It was applied
-  from the CLI; `.github/workflows/deploy-azure.yml` has not applied it.
+- **The reference deployment is verified in nonproduction only.** The Azure Container Apps
+  template hosted Signalboard on 2026-11-28, pulling a private image and reaching PostgreSQL and
+  Databricks with its managed identity and no stored credential
+  ([LW-C007](docs/compatibility.md#lw-c007)). The deploy workflow applied it to a nonproduction
+  environment through OIDC. Signalboard's demo sign-in must be replaced before a real deployment.
 - **Load evidence is bounded.** The [load harness](scripts/load/README.md) exercises ASP.NET Core
   and disposable PostgreSQL. A [CI run on 2026-11-07](https://github.com/ivanvyd/LakeWright.NET/actions/runs/42392295904)
   passed its configured 50 RPS, 30-second smoke profile. The harness's local sustained target is

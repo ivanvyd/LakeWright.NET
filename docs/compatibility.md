@@ -290,10 +290,11 @@ multi-host fairness or completion of real Databricks jobs.
   as an opt-in. Earlier verification was blocked by missing access to `system.billing.usage` and
   `system.billing.list_prices`; elapsed-time attribution remains the default. See the
   [billing runbook](guides/billing-cost-attribution.md), T5 in the threat model and ADR 0012.
-- The deploy workflow has not run. The Bicep template hosted Signalboard on 2026-11-28 with its
-  managed identity (LW-C007), applied from the CLI; `.github/workflows/deploy-azure.yml` has not
-  applied it, and Signalboard's demo authentication still has to be replaced before any real
-  deployment. ADR 0014.
+- No production deploy has been run. On 2026-11-28 the template hosted Signalboard with its
+  managed identity (LW-C007), and `.github/workflows/deploy-azure.yml` deployed it to a
+  nonproduction environment through OIDC
+  ([run 46188005136](https://github.com/ivanvyd/LakeWright.NET/actions/runs/46188005136)).
+  Signalboard's demo authentication still has to be replaced before any real deployment. ADR 0014.
 - Live integration tests: `Category=Live` in the isolation suite, plus the four spikes. They are
   excluded from CI because they need a workspace and cost money. Only the .NET 8 statement check
   runs from CI, on manual dispatch (`live-net8-validation.yml`).
