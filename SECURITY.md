@@ -58,8 +58,8 @@ If you find documentation or sample code that contradicts this, treat it as a bu
 
 ## What the OpenSSF Scorecard says, and why
 
-Scorecard runs weekly, publishes its results, and the score is on the README badge — 7/10 as of
-2026-08-06. Two of its checks fail structurally and will keep failing while this is a one-person
+Scorecard runs weekly, publishes its results, and the score is on the README badge — 7.7/10 as of
+2026-11-29. Three of its checks fail structurally and will keep failing while this is a one-person
 project:
 
 - **Code-Review.** Every pull request has been opened and merged by the maintainer with zero
@@ -68,6 +68,20 @@ project:
 - **Branch-Protection.** `main` blocks deletion and force pushes, requires a pull request, requires
   five status checks including the tenant-isolation suite, and dismisses stale approvals. It cannot
   require an approving review, for the same reason.
+- **Contributors.** The check counts organizations among recent contributors. There is one
+  maintainer.
+
+Two more checks score below 10 for reasons that are not structural:
+
+- **Signed-Releases.** Scorecard counts only signature files attached to a GitHub release. Release
+  tags are signed and every package has a Sigstore provenance attestation, but releases up to 3.2.0
+  do not carry the bundle as an asset. From the next release, the release workflow attaches
+  `lakewright-<version>.sigstore.json`, and the score rises as those releases replace the older
+  ones in the check's window.
+- **Pinned-Dependencies.** Every action is pinned by commit SHA. The remaining finding is the
+  `dotnet restore --force-evaluate` in `refresh-lock-files.yml`. That restore exists to resolve new
+  versions and rewrite the lock files, so it cannot be locked. The next step restores again with
+  `--locked-mode`, which fails if the rewritten lock files do not reproduce the graph.
 
 **Fuzzing** is now property-based rather than absent. `IdentifierPropertyTests` states what must
 hold for *all* input to the Unity Catalog identifier validator, which is the last thing between a
@@ -82,10 +96,12 @@ for reasons you can read is more useful than one that has been optimised.
 The project also holds the [OpenSSF Best Practices passing badge](https://www.bestpractices.dev/projects/13968).
 That badge is a **self-assessment**, not an audit: every answer there is one this project wrote about
 itself, with the evidence URL beside it, and anyone is free to check them and challenge what they
-find. Silver additionally requires signed releases and gold requires two-person review, neither of
-which is true here today.
+find. Silver additionally requires signed releases, which the signed tags and provenance
+attestations now provide, but this project has not applied for silver. Gold requires two-person
+review, which is not true here.
 
 ## Supported versions
 
-Pre-1.0. Only the latest release receives fixes. Once 1.0 ships, this table will list the supported
-minor versions and their end-of-support dates.
+Only the latest release receives security fixes. Older versions do not receive backported fixes.
+[GOVERNANCE.md](GOVERNANCE.md#releases) describes which changes need a major, minor, or patch
+release.
