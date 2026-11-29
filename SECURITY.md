@@ -74,10 +74,10 @@ project:
 Two more checks score below 10 for reasons that are not structural:
 
 - **Signed-Releases.** Scorecard counts only signature files attached to a GitHub release. Release
-  tags are signed and every package has a Sigstore provenance attestation, but releases up to 3.2.0
-  do not carry the bundle as an asset. From the next release, the release workflow attaches
-  `lakewright-<version>.sigstore.json`, and the score rises as those releases replace the older
-  ones in the check's window.
+  tags are signed and every package has a Sigstore provenance attestation, but releases before 3.2.0
+  do not carry the bundle as an asset. 3.2.0 has it, added after publication. From the next
+  release, the release workflow attaches `lakewright-<version>.sigstore.json`, and the score rises
+  as those releases replace the older ones in the check's window.
 - **Pinned-Dependencies.** Every action is pinned by commit SHA. The remaining finding is the
   `dotnet restore --force-evaluate` in `refresh-lock-files.yml`. That restore exists to resolve new
   versions and rewrite the lock files, so it cannot be locked. The next step restores again with
