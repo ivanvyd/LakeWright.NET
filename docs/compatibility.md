@@ -19,8 +19,8 @@ retain their original dates. A stable version does not advance those dates or ve
 environment.
 
 The current package-publication and consumer evidence is in the
-[3.0.0 release evidence](release-evidence/v3.0.0.md). Earlier evidence remains available for
-[2.1.2](release-evidence/v2.1.2.md), [2.1.1](release-evidence/v2.1.1.md),
+[3.2.0 release evidence](release-evidence/v3.2.0.md). Earlier evidence remains available for
+[3.1.0](release-evidence/v3.1.0.md), [3.0.0](release-evidence/v3.0.0.md), [2.1.2](release-evidence/v2.1.2.md), [2.1.1](release-evidence/v2.1.1.md),
 [2.1.0](release-evidence/v2.1.0.md), [2.0.0](release-evidence/v2.0.0.md), [1.2.0](release-evidence/v1.2.0.md), [1.1.1](release-evidence/v1.1.1.md), and
 [1.1.0](release-evidence/v1.1.0.md).
 
