@@ -1,7 +1,7 @@
 # Add tenant-scoped Databricks SQL to an existing .NET app
 
 This standalone .NET 8 console consumer uses published `LakeWright.Core` and
-`LakeWright.Databricks` **3.1.0** packages. Keep your application's identity provider,
+`LakeWright.Databricks` **3.2.0** packages. Keep your application's identity provider,
 membership store, and hosting. PostgreSQL, Signalboard, Docker, and a repository build are
 not required for this path.
 
@@ -24,7 +24,7 @@ Expected output:
 ```text
 ALLOW: member-alice -> Acme; tenant-scoped query returned 1.
 DENY: member-alice -> Globex; membership denied; no statement sent; transport requests remain 1.
-OFFLINE_OK: published 3.1.0; no workspace credentials or external network calls.
+OFFLINE_OK: published 3.2.0; no workspace credentials or external network calls.
 ```
 
 `MembershipResolver` checks a server-owned `(tenant, principal)` membership mapping before
