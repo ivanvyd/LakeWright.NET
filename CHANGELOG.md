@@ -8,6 +8,15 @@ note.
 
 ## [Unreleased]
 
+### Security
+
+- Each GitHub release carries `lakewright-<version>.sigstore.json`, the build-provenance bundle
+  for all of its packages. `gh attestation verify <nupkg> --repo ivanvyd/LakeWright.NET --bundle`
+  checks a package against it without fetching the attestation from GitHub, and OpenSSF Scorecard
+  counts it as a release signature.
+- `SECURITY.md` states the current Scorecard result and the reason for each check below 10, and
+  a supported-versions policy that no longer describes a pre-1.0 project.
+
 ## [3.2.0] — 2026-11-28
 
 ### Security

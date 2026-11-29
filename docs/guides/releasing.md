@@ -140,7 +140,10 @@ gh release delete v0.1.2-preview.1
 |---|---|
 | Release tags | Signed by the maintainer's key, verified by GitHub, enforced by the workflow |
 | Packages | Build-provenance attestation (Sigstore, keyless) tying each `.nupkg` to the workflow run and commit that produced it |
+| Release assets | `lakewright-<version>.sigstore.json`: the same attestation as a Sigstore bundle, with every package as a subject. Attached by the workflow from the first release after 3.2.0, and added to 3.2.0 by hand |
 | Package contents | **Not** author-signed. NuGet author signing needs a code-signing certificate, which costs money |
 
 The provenance attestation is what an adopter should check to confirm a package came from this
-repository. It is verifiable with `gh attestation verify <file> --repo ivanvyd/LakeWright.NET`.
+repository. It is verifiable with `gh attestation verify <file> --repo ivanvyd/LakeWright.NET`,
+which fetches the attestation from GitHub. To verify against the bundle attached to the release
+instead, add `--bundle lakewright-<version>.sigstore.json`.

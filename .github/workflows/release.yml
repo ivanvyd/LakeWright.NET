@@ -280,9 +280,21 @@ jobs:
           test "$count" -gt 0
 
       # Provenance is meaningful because Directory.Build.props makes the packages deterministic.
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+      - id: provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: 'candidate/artifacts/*.nupkg'
+
+      # The same Sigstore bundle, attached to the GitHub release, lets a consumer verify offline
+      # with `gh attestation verify <nupkg> --bundle` and lets OpenSSF Scorecard see a signed
+      # release. It covers every package as a subject of one SLSA provenance statement.
+      - name: Keep the provenance bundle for the release
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+          VERSION: ${{ needs.build-release-candidate.outputs.version }}
+        run: |
+          test -s "$BUNDLE"
+          cp "$BUNDLE" "artifacts/lakewright-$VERSION.sigstore.json"
 
       - name: Confirm the verified tag has not moved before publication
         env:
@@ -488,4 +500,4 @@ jobs:
             --title "$REF_NAME" \
             --notes-file release-notes.md \
             $prerelease \
-            artifacts/*.nupkg artifacts/sbom.cyclonedx.json
+            artifacts/*.nupkg artifacts/sbom.cyclonedx.json "artifacts/lakewright-$VERSION.sigstore.json"
