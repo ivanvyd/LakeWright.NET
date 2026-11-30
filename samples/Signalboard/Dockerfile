@@ -8,7 +8,7 @@
 # The SDK tag names the exact version in global.json, which disables roll-forward: a `10.0-noble`
 # digest moved to SDK 10.0.401 and the image stopped building. scripts/check-sdk-pins.py fails CI
 # when the two disagree.
-FROM mcr.microsoft.com/dotnet/sdk:10.0.400-noble@sha256:4beef5b8919dcaa2dc924233bd069257e883cc7a061e09088a97d152d6a48510 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d AS build
 WORKDIR /src
 
 # The whole source before restore, not the project files first. The usual manifests-first trick
