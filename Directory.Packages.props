@@ -9,7 +9,7 @@
     <!-- Verified against a live workspace in docs/planning/spike-01-statement-execution.md:
          parameterised statements, EXTERNAL_LINKS and ARROW_STREAM all work. -->
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
-    <PackageVersion Include="Microsoft.Azure.Databricks.Client" Version="2.9.3" />
+    <PackageVersion Include="Microsoft.Azure.Databricks.Client" Version="2.9.4" />
   </ItemGroup>
 
   <ItemGroup Label="Azure SDK (net10.0)" Condition="'$(TargetFramework)' == 'net10.0'">

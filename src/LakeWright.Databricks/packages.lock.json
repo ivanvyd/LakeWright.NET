@@ -19,9 +19,9 @@
       },
       "Microsoft.Azure.Databricks.Client": {
         "type": "Direct",
-        "requested": "[2.9.3, )",
-        "resolved": "2.9.3",
-        "contentHash": "+4U2dmK1bE4iaqH/gm1zHU2aR1WF8jyiKYA33pTFF/bzk2+KwxQ33H+ytys9hs8kHSY0bmLBFLWLrD3xvy3YXA==",
+        "requested": "[2.9.4, )",
+        "resolved": "2.9.4",
+        "contentHash": "lrgNgmee3ta4Db2FPP5DNKYUJyeR+7YXc6hxtaFFZInLBNUGWnX+QfGralhabiS3D7FjaX3IVmCqh7eJ15u1gg==",
         "dependencies": {
           "Azure.Core": "1.44.1"
         }
@@ -250,9 +250,9 @@
       },
       "Microsoft.Azure.Databricks.Client": {
         "type": "Direct",
-        "requested": "[2.9.3, )",
-        "resolved": "2.9.3",
-        "contentHash": "+4U2dmK1bE4iaqH/gm1zHU2aR1WF8jyiKYA33pTFF/bzk2+KwxQ33H+ytys9hs8kHSY0bmLBFLWLrD3xvy3YXA==",
+        "requested": "[2.9.4, )",
+        "resolved": "2.9.4",
+        "contentHash": "lrgNgmee3ta4Db2FPP5DNKYUJyeR+7YXc6hxtaFFZInLBNUGWnX+QfGralhabiS3D7FjaX3IVmCqh7eJ15u1gg==",
         "dependencies": {
           "Azure.Core": "1.44.1"
         }
