@@ -83,8 +83,8 @@
     <!-- xUnit 4 defaults to Microsoft Testing Platform v2. This repository intentionally keeps
          the VSTest pipeline for TRX and coverlet compatibility, so use the official opt-out
          package until the test infrastructure is migrated as one deliberate change. -->
-    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
